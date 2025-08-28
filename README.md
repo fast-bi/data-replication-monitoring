@@ -1,4 +1,4 @@
-# TSB Airbyte PostgreSQL Job
+# Data-Replication (Airbyte) PostgreSQL Job
 
 A Docker image designed for Airbyte data replication model monitoring and metrics collection. This image creates and maintains monitoring schemas in the Airbyte database to collect metrics from data replication jobs and present them for Grafana dashboards.
 
