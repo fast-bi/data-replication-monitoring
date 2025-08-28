@@ -5,10 +5,10 @@ on:
     tags:
       - 'v*'  # Trigger on version tags
     branches:
-      - main  # Optional: also build on main branch pushes
+      - master  # Optional: also build on main branch pushes
   pull_request:
     branches:
-      - main  # Build on PRs for testing
+      - master  # Build on PRs for testing
 
 env:
   REGISTRY: docker.io
