@@ -1,0 +1,36 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: refresh-materialized-views
+spec:
+  schedule: "*/5 * * * *"
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          containers:
+          - name: refresh-materialized-views
+            image: bitnami/postgresql:15.3.0-debian-11-r4
+            command: ["psql"]
+            args:
+            - "-h"
+            - "airbyte-db.airbyte.svc.cluster.local"  # Correct service FQDN
+            - "-U"
+            - "$(POSTGRES_USER)"
+            - "-d"
+            - "airbyte"
+            - "-c"
+            - "REFRESH MATERIALIZED VIEW CONCURRENTLY public_staging.stg_airbyte__actor__mtr; REFRESH MATERIALIZED VIEW CONCURRENTLY public_staging.stg_airbyte__actor_definition__mtr; REFRESH MATERIALIZED VIEW CONCURRENTLY public_staging.stg_airbyte__attempts__mtr; REFRESH MATERIALIZED VIEW CONCURRENTLY public_staging.stg_airbyte__connection__mtr; REFRESH MATERIALIZED VIEW CONCURRENTLY public_staging.stg_airbyte__jobs__mtr; REFRESH MATERIALIZED VIEW CONCURRENTLY public_staging.stg_airbyte__workspace__mtr;"
+            env:
+            - name: POSTGRES_USER
+              value: airbyte
+            - name: PGPASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: airbyte-db
+                  key: password
+          restartPolicy: OnFailure
+      ttlSecondsAfterFinished: 60
+  successfulJobsHistoryLimit: 0
+  failedJobsHistoryLimit: 1
+
