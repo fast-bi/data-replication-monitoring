@@ -81,6 +81,6 @@ The monitoring system uses a smart refresh strategy:
 
 This project is part of the FastBI platform infrastructure.
 
-## Support
+## Support and Maintain by Fast.BI
 
 For support and questions, contact: support@fast.bi
