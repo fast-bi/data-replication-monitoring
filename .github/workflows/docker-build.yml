@@ -30,11 +30,21 @@ jobs:
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
 
-      - name: Run Trivy vulnerability scanner (filesystem)
+      - name: Build Docker image (no push)
+        id: build
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          platforms: linux/amd64
+          push: false
+          tags: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:pr-${{ github.event.number }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Run Trivy vulnerability scanner
         uses: aquasecurity/trivy-action@master
         with:
-          scan-type: 'fs'
-          scan-ref: '.'
+          image-ref: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:pr-${{ github.event.number }}
           severity: 'CRITICAL,HIGH'
           exit-code: '1'
 
@@ -44,15 +54,16 @@ jobs:
           script: |
             github.rest.issues.createComment({
               issue_number: context.issue.number,
-              body: `🔍 Filesystem security scan completed successfully!
+              body: `🔍 Docker image security scan completed successfully!
               
               ✅ **No critical vulnerabilities found**
               
+              Image scanned: \`${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:pr-${{ github.event.number }}\`
+              
               The scan checked for:
-              - Source code vulnerabilities
-              - Dependency vulnerabilities
-              - Configuration file issues
-              - Secret scanning in code`
+              - Container image vulnerabilities
+              - OS package vulnerabilities
+              - Application dependencies in the final image`
             });
 
   # Build and push job for tags and master
