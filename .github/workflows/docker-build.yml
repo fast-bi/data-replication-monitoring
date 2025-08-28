@@ -101,7 +101,7 @@ jobs:
             type=semver,pattern={{major}}.{{minor}}
             type=semver,pattern={{major}}
             type=raw,value=latest,enable={{is_default_branch}}
-            type=sha,prefix={{branch}}-
+            # Removed branch-SHA tagging to avoid tags like master-<sha>
 
       - name: Build and push Docker image
         id: build
@@ -115,13 +115,7 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
-      - name: Run Trivy vulnerability scanner
-        uses: aquasecurity/trivy-action@master
-        with:
-          image-ref: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ steps.meta.outputs.version }}
-          severity: 'CRITICAL'
-          exit-code: '1'
-          ignore-unfixed: true
+      # Note: We scan images on PRs only to avoid duplicate work on master
 
       - name: Generate incremental tag
         id: tag
