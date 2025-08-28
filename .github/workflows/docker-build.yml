@@ -37,6 +37,7 @@ jobs:
           context: .
           platforms: linux/amd64
           push: false
+          load: true
           tags: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:pr-${{ github.event.number }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
