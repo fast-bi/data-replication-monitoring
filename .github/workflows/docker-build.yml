@@ -10,6 +10,12 @@ on:
     branches:
       - master  # Only security scan on PRs
 
+permissions:
+  contents: read
+  security-events: write
+  actions: read
+  pull-requests: write
+
 env:
   REGISTRY: docker.io
   IMAGE_NAME: 4fastbi/data-replication-monitoring
