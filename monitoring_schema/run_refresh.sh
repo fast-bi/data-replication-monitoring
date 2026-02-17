@@ -108,9 +108,11 @@ if [[ $schema_exists -eq 1 ]]; then
     else
         echo "All materialized views are populated, running concurrent refresh..."
         
-        # Concurrent refresh (inline SQL)
+        # Concurrent refresh (inline SQL). Tune session for faster MV refresh (monitoring only).
         result=$(PGPASSWORD=$PGPASSWORD psql -h $DB_HOST -p $DB_PORT -U $DB_USER -d $DB_NAME -v ON_ERROR_STOP=1 -c "
-            -- Concurrent refresh of materialized views
+            SET work_mem = '256MB';
+            SET max_parallel_workers_per_gather = 4;
+            -- Concurrent refresh of materialized views (no exclusive lock; readers not blocked)
             DO \$\$
             DECLARE
                 mv_name TEXT;
@@ -173,6 +175,8 @@ if [[ $schema_exists -eq 1 ]]; then
             # Fallback: try without CONCURRENTLY
             echo "Attempting fallback refresh without CONCURRENTLY..."
             fallback_result=$(PGPASSWORD=$PGPASSWORD psql -h $DB_HOST -p $DB_PORT -U $DB_USER -d $DB_NAME -v ON_ERROR_STOP=1 -c "
+                SET work_mem = '256MB';
+                SET max_parallel_workers_per_gather = 4;
                 -- Fallback refresh without CONCURRENTLY
                 DO \$\$
                 DECLARE
