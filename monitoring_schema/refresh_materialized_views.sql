@@ -1,4 +1,8 @@
--- This file contains the refresh commands for the materialized views with fallback
+-- This file contains the refresh commands for the materialized views with fallback.
+-- For faster refresh when run directly, set before executing:
+--   SET work_mem = '256MB';
+--   SET max_parallel_workers_per_gather = 4;
+-- Ensure source tables have indexes: run source_table_indexes.sql once (or ./run_source_table_indexes.sh).
 DO $$
 DECLARE
   view_name text;
